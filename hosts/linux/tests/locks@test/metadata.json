@@ -1,0 +1,1 @@
+{"uuid":"locks@test","name":"Locks","description":"Locks a throwaway session.","shell-version":["48"],"session-modes":["user","unlock-dialog","gdm"]}

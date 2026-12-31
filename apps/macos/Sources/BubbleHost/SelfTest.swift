@@ -165,6 +165,20 @@ extension SelfTest {
             }
         }
         print("CLIENT in front: \(w.window.isKeyWindow) \(NSApp.isActive)")
+        // Modes and settings, live.
+        await until("offers game mode") { w.abilities.contains(.game) }
+        w.set(.game)
+        await until("game mode") { w.mode == .game }
+        print("CLIENT mouse taken: \(w.held)")
+        w.keyboard?.took(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [.command, .control], timestamp: 0, windowNumber: w.window.windowNumber, context: nil, characters: "g", charactersIgnoringModifiers: "g", isARepeat: false, keyCode: 5)!, anyway: true)
+        await until("⌃⌘G goes back, mouse free") { w.mode == .desktop && !w.held }
+        all.settings.size = .init(width: 1280, height: 720)
+        await until("a chosen resolution") { w.screen.desktop == CGSize(width: 1280, height: 720) }
+        all.settings.sound = false
+        await until("sound off from the settings") { !w.soundOn }
+        var own = all.settings; own.size = nil
+        all.all[0].settings = own
+        await until("its own settings win") { w.screen.desktop == size }
         let before = w.screen.sink.count
         try? await Task.sleep(for: .seconds(2))
         print("CLIENT \((w.screen.sink.count - before) / 2) frames a second,", w.status)

@@ -4,6 +4,8 @@ use base64::{engine::general_purpose::URL_SAFE_NO_PAD as URL, Engine};
 use std::{fs, io::{self, Read, Write}, os::unix::{fs::{OpenOptionsExt, PermissionsExt}, net::UnixStream}, path::PathBuf, time::Duration};
 
 pub fn folder() -> PathBuf {
+    // The login screen's copy, which only an administrator can change.
+    if let Some(d) = std::env::var_os("BUBBLE_FOLDER") { return d.into() }
     let base = std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(std::env::var_os("HOME").expect("HOME is set")).join(".config"));
     let d = base.join("bubble");

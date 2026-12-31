@@ -68,6 +68,20 @@ enum Main {
             try? r.representation(using: .png, properties: [:])?.write(to: URL(filePath: "\(folder)/mac-\(name)-\(dark ? "dark" : "light").png"))
         }
     }
+    // The settings, both pages, as they are on screen: grouped forms don't draw into a bitmap.
+    for (name, connecting, mode) in [("sharing", false, ConnectionSettings.Mode.desktop), ("connecting", true, .desktop), ("game", true, .game)] {
+        UserDefaults.standard.set(connecting, forKey: "connecting")
+        let all = Computers(demo: true)
+        all.settings.mode = mode
+        let w = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 500, height: 620), styleMask: .borderless, backing: .buffered, defer: false)
+        w.contentView = NSHostingView(rootView: SettingsPage().environment(demo).environment(all))
+        w.orderFrontRegardless()
+        RunLoop.main.run(until: Date() + 0.8)
+        let p = Process()
+        p.executableURL = URL(filePath: "/usr/sbin/screencapture"); p.arguments = ["-x", "-o", "-l", String(w.windowNumber), "\(folder)/mac-settings-\(name).png"]
+        try? p.run(); p.waitUntilExit()
+        w.close()
+    }
 }
 
 struct BubbleHostApp: App {
@@ -76,6 +90,7 @@ struct BubbleHostApp: App {
     @NSApplicationDelegateAdaptor private var quit: QuitHandler
 
     init() {
+        UserDefaults.standard.set(false, forKey: "showSettings")
         let h = HostController(demo: false)
         h.start()
         // On from the first run, as a computer is only useful when it can be reached; the window can turn it off.
@@ -89,6 +104,7 @@ struct BubbleHostApp: App {
     var body: some Scene {
         Window("Bubble", id: "main") { MainView().environment(host).environment(computers) }
             .windowStyle(.hiddenTitleBar).windowResizability(.contentSize)
+            .commands { CommandGroup(replacing: .appSettings) { SettingsButton().keyboardShortcut(",") } }
         MenuBarExtra("Bubble", systemImage: host.connected == nil ? "bubbles.and.sparkles" : "bubbles.and.sparkles.fill") {
             MenuContent().environment(host).environment(computers)
         }
@@ -108,6 +124,12 @@ final class QuitHandler: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { false }
 }
 
+private struct SettingsButton: View {
+    @Environment(\.openWindow) private var openWindow
+    @AppStorage("showSettings") private var adjusting = false
+    var body: some View { Button("Settings…") { openWindow(id: "main"); NSApp.activate(); adjusting = true } }
+}
+
 private struct MenuContent: View {
     @Environment(HostController.self) private var host
     @Environment(Computers.self) private var computers
@@ -125,6 +147,7 @@ private struct MenuContent: View {
         }
         Divider()
         Button("Open Bubble") { openWindow(id: "main"); NSApp.activate() }
+        SettingsButton()
         Button("Quit Bubble") { NSApp.terminate(nil) }.keyboardShortcut("q")
     }
 }

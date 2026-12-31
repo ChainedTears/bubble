@@ -50,6 +50,18 @@ from an unpaired device, on the LAN or on the tailnet.
 | iPhone camera   | PipeWire video source; v4l2loopback for apps that need /dev/video | fed to OBS's virtual camera |
 | Gamepad         | uinput                                  | not possible: virtual HID needs an entitlement from Apple |
 
+On Linux, GNOME ends remote access while the session is locked or at the login
+screen. Bubble's extension answers for it that remote access is allowed, always,
+not only while a device is connected, because a device has to be able to arrive
+while the screen is locked. Other apps of the same user that are recording the
+screen then keep recording the lock screen too. The login screen belongs to
+another user, so `login-screen.sh` gives that one a root-owned copy of the host,
+the key and the list of paired devices.
+
+Game mode (`game`, offered as an ability): the host puts the pointer into the
+picture, and movement is passed on as distances instead of positions. On Linux
+the extension draws it and keeps it on the client's display with a barrier.
+
 ## Client
 
 - Layout follows the size the window actually has, never the device model, so

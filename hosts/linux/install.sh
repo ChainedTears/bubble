@@ -2,7 +2,7 @@
 # Builds Bubble's host and installs it on a Linux computer as a user service; no sudo.
 # It isn't (re)started until asked, as that ends a connection: ./install.sh --start
 # To remove: systemctl --user disable --now bubble-host, then delete
-# ~/.local/bin/bubble-host, ~/.local/bin/bubble, app.bubble.Bubble.* and fonts/bubble
+# ~/.local/bin/bubble-host, ~/.local/bin/bubble-login-screen, ~/.local/bin/bubble, app.bubble.Bubble.* and fonts/bubble
 # in ~/.local/share, ~/.config/systemd/user/bubble-host.service and
 # ~/.local/share/gnome-shell/extensions/bubble@personal and
 # ~/.config/systemd/user/org.gnome.Shell@wayland.service.d/bubble-at-spi.conf and
@@ -16,6 +16,7 @@ cd ~/bubble-build/src/hosts/linux
 ldd target/release/bubble-host target/release/bubble | grep "not found" && { echo "missing libraries; not installed"; exit 1; }
 install -Dm755 target/release/bubble-host ~/.local/bin/bubble-host
 install -Dm755 target/release/bubble ~/.local/bin/bubble
+install -Dm755 login-screen.sh ~/.local/bin/bubble-login-screen
 install -Dm644 bubble-host.service ~/.config/systemd/user/bubble-host.service
 D=~/.local/share
 mkdir -p $D/applications $D/fonts/bubble $D/icons/hicolor/256x256/apps $D/gnome-shell/extensions/bubble@personal

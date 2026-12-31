@@ -26,6 +26,7 @@ struct MainView: View {
     /// Which of the two things this Mac can be is on show. It is always both.
     @AppStorage("connecting") private var connecting = false
     @Namespace private var marker
+    @AppStorage("showSettings") private var adjusting = false
 
     private var headline: String {
         if let who = host.connected { return "\(who) is connected" }
@@ -51,13 +52,22 @@ struct MainView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
-            HStack(alignment: .firstTextBaseline, spacing: 24) { word("Share", false); word("Connect", true) }
+            HStack(alignment: .firstTextBaseline, spacing: 24) { word("Share", false); word("Connect", true)
+                Spacer(minLength: 0)
+                Button("Settings", systemImage: "slider.horizontal.3") { adjusting = true }
+                    .labelStyle(.iconOnly).buttonStyle(.plain).font(.system(size: 17)).foregroundStyle(Look.mute).help("Settings")
+            }
             if connecting { ComputersView() } else { sharing }
         }
         .font(Look.sans(15)).foregroundStyle(Look.ink).tint(Look.yellow)
         .padding(32).padding(.top, 8)
         .frame(width: 440, alignment: .leading)
         .background(Look.paper)
+        .sheet(isPresented: $adjusting) {
+            SettingsPage().safeAreaInset(edge: .bottom, spacing: 0) {
+                HStack { Spacer(); Button("Done") { adjusting = false }.buttonStyle(Solid()).keyboardShortcut(.defaultAction) }.padding(16).background(Look.paper)
+            }
+        }
         .onReceive(tick) { _ in if !host.ready { host.refreshPermissions() } }
     }
 

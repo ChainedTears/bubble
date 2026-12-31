@@ -11,7 +11,7 @@ final class Input {
     private var buttons: Set<ControlMessage.Button> = []
     private var keys: Set<UInt16> = []
     private var clicks = 1
-    private var scrollRest = (x: 0.0, y: 0.0)
+    private var scrollRest = (x: 0.0, y: 0.0), moveRest = (x: 0.0, y: 0.0)
 
     init(display: CGDirectDisplayID) { self.display = display }
 
@@ -34,8 +34,12 @@ final class Input {
             buttons.contains(.left) ? (.leftMouseDragged, .left) : buttons.contains(.right) ? (.rightMouseDragged, .right)
             : buttons.contains(.middle) ? (.otherMouseDragged, .center) : (.mouseMoved, .left)
         guard let e = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: p, mouseButton: button) else { return }
-        e.setIntegerValueField(.mouseEventDeltaX, value: Int64(dx.rounded()))
-        e.setIntegerValueField(.mouseEventDeltaY, value: Int64(dy.rounded()))
+        // Whole numbers here too, and games turn by exactly these.
+        moveRest.x += dx; moveRest.y += dy
+        let x = moveRest.x.rounded(), y = moveRest.y.rounded()
+        moveRest.x -= x; moveRest.y -= y
+        e.setIntegerValueField(.mouseEventDeltaX, value: Int64(x))
+        e.setIntegerValueField(.mouseEventDeltaY, value: Int64(y))
         e.setIntegerValueField(.mouseEventClickState, value: Int64(buttons.isEmpty ? 0 : clicks))
         post(e)
     }

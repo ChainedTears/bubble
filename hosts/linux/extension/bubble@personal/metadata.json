@@ -3,5 +3,5 @@
   "name": "Bubble",
   "description": "While a phone is connected, puts every window on its screen and shows that screen on the computer's own monitor.",
   "shell-version": ["48"],
-  "session-modes": ["user", "unlock-dialog"]
+  "session-modes": ["user", "unlock-dialog", "gdm"]
 }

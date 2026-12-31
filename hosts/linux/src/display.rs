@@ -68,6 +68,11 @@ impl VirtualDisplay {
         Ok(())
     }
 
+    /// Moves the pointer by a distance, which is what games that turn with it need.
+    pub fn pointer_by(&self, dx: f64, dy: f64) -> Result<()> {
+        self.remote.call_noreply("NotifyPointerMotionRelative", &(dx, dy))
+    }
+
     /// Moves the pointer to a position in this display's logical coordinates.
     pub fn pointer_to(&self, x: f64, y: f64) -> Result<()> {
         self.remote.call_noreply("NotifyPointerMotionAbsolute", &(self.stream.as_str(), x, y))

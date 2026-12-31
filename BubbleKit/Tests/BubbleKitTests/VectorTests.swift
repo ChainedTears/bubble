@@ -46,7 +46,7 @@ import Testing
             .text(text: "héllo 🫧"), .started(width: 1398, height: 2034, scale: 2, codec: .h264),
             .cursorImage(png: Data([1, 2, 250]), width: 24, height: 24, hotX: 4, hotY: 3), .problem(message: "no"),
             .ping(id: 1), .pong(id: 2), .clipboard(text: "a/b"), .bye,
-            .abilities(names: ["sound"]), .cameraKeyframe, .sound(on: true), .microphone(on: false), .camera(on: true),
+            .abilities(names: ["sound"]), .cameraKeyframe, .sound(on: true), .microphone(on: false), .camera(on: true), .game(on: true),
             .clipboardImage(png: Data([9])), .fileStart(id: 7, name: "a b.txt", size: 5_000_000_000), .filePart(id: 7, data: Data([1, 2])),
             .fileEnd(id: 7), .fileAck(id: 7, received: 2), .fileDone(id: 7), .fileStop(id: 7),
         ]

@@ -13,9 +13,9 @@
 <p align="center">
   <a href="https://github.com/ChainedTears/bubble/releases/latest/download/Bubble.dmg"><b>Mac</b></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="https://github.com/ChainedTears/bubble/releases/latest/download/Bubble.ipa"><b>iPhone</b></a>
+  <a href="https://github.com/ChainedTears/bubble/releases/download/v0.2.0/Bubble.ipa"><b>iPhone</b></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="https://github.com/ChainedTears/bubble/releases/download/v0.2.0/bubble_0.2.0_amd64.deb"><b>Linux</b></a>
+  <a href="https://github.com/ChainedTears/bubble/releases/download/v0.3.0/bubble_0.3.0_amd64.deb"><b>Linux</b></a>
 </p>
 
 <br>
@@ -41,6 +41,12 @@ when you unfold the phone, turn it, or resize the window.
 The pointer is drawn on the phone, so it moves without waiting for the network.
 Tap, drag, scroll with two fingers, and hold <kbd>⌘</kbd> or <kbd>Super</kbd>
 with one finger while another moves a window.
+
+### Desktop or game
+
+On a Mac, <kbd>⌃⌘G</kbd> switches between the two. **Remote desktop** draws the
+pointer on your Mac, so it never waits. **Game** leaves it to the other computer
+and passes on your mouse's exact movement, so aiming works.
 
 </td>
 </tr>
@@ -86,7 +92,7 @@ Recording and Accessibility.
 <summary><b>iPhone</b> &nbsp;iOS 26</summary>
 <br>
 
-Open [`Bubble.ipa`](https://github.com/ChainedTears/bubble/releases/latest/download/Bubble.ipa) with AltStore or
+Open [`Bubble.ipa`](https://github.com/ChainedTears/bubble/releases/download/v0.2.0/Bubble.ipa) with AltStore or
 another way to sideload. With a free Apple ID it has to be refreshed every seven
 days, which AltStore can do in the background.
 </details>
@@ -104,6 +110,10 @@ sudo apt install ./bubble_*_amd64.deb
 Open Bubble, choose **Turn on sharing**, and log out and in once. Sharing needs
 GNOME 48 on Wayland and a graphics card with VA-API. Connecting to other
 computers doesn't.
+
+Bubble works on the lock screen. To reach the login screen too, before anybody
+has logged in, run `sudo bubble-login-screen` once; `sudo bubble-login-screen remove`
+undoes it.
 </details>
 
 ## What works where
@@ -115,6 +125,8 @@ computers doesn't.
 | iPhone as microphone | with [BlackHole](https://existential.audio/blackhole/) | ✓ |
 | iPhone as camera | with [OBS](https://obsproject.com)'s virtual camera | in apps that use PipeWire |
 | Gamepad | – | ✓ |
+| Lock screen | not tested yet | ✓ |
+| Login screen | – | with `bubble-login-screen` |
 
 macOS lets apps create a gamepad only with a permission that Apple grants. The
 iPhone as microphone or camera on a Mac hasn't been tested much yet.

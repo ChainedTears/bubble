@@ -40,7 +40,10 @@ final class HostController {
     @ObservationIgnored private var demoPointer = CGPoint.zero
     @ObservationIgnored private var files: FileTransfers?
     @ObservationIgnored private var clipboard: ClipboardWatcher?
+    @ObservationIgnored private weak var clipboardFor: HostSession?
     @ObservationIgnored private var wantsSound = false
+    @ObservationIgnored private var game = false
+    var sharing = Store.sharing { didSet { if !demo { Store.sharing = sharing }; applySound(); applyClipboard() } }
     @ObservationIgnored private var awake: (any NSObjectProtocol)?
 
     init(demo: Bool) {
@@ -97,14 +100,19 @@ final class HostController {
         problem = nil
         log("session began \(s.clientName)")
         wantsSound = false
+        game = false
         transfer = nil
-        let folder = demo ? URL.temporaryDirectory.appending(path: "bubble-demo-files") : URL.downloadsDirectory
+        let folder = demo ? URL.temporaryDirectory.appending(path: "bubble-demo-files") : sharing.place
         files?.stopAll()
         files = FileTransfers(folder: folder, send: { [weak s] in s?.send($0) }, changed: { [weak self] p in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.moved(p) } }
         })
-        clipboard?.stop()
-        clipboard = demo ? nil : ClipboardWatcher { [weak s] in s?.send($0) }
+        applyClipboard()
+    }
+
+    private func applyClipboard() {
+        guard !demo, sharing.clipboard, let s = session else { clipboard?.stop(); clipboard = nil; return }
+        if clipboard == nil || clipboardFor !== s { clipboard?.stop(); clipboard = ClipboardWatcher { [weak s] in s?.send($0) }; clipboardFor = s }
     }
 
     private func moved(_ p: FileTransfers.Progress) {
@@ -126,7 +134,7 @@ final class HostController {
 
     private func applySound() {
         guard let s = session else { return }
-        guard wantsSound, let e = OpusEncoder(channels: 2, bitrate: 128_000) else { source?.onSound = nil; return }
+        guard wantsSound, sharing.sound, let e = OpusEncoder(channels: 2, bitrate: 128_000) else { source?.onSound = nil; return }
         nonisolated(unsafe) let encoder = e // used only on the queue that calls it
         source?.onSound = { [weak s] in for f in encoder.encode($0) { s?.sendSound(f) } }
     }
@@ -167,6 +175,7 @@ final class HostController {
         case .text(let t): input?.text(t); log("text of \(t.count)")
         case .clipboard, .clipboardImage: clipboard?.set(m); log("clipboard")
         case .sound(let on): wantsSound = on; applySound(); log("sound \(on)")
+        case .game(let on): game = on; source?.showPointer(on); log("game \(on)")
         case .microphone(let on): bridge.microphone = on && !demo ? PhoneMicrophone() : nil; log("microphone \(on)")
         case .camera(let on): bridge.camera = on && !demo ? VirtualCamera { [weak s] in s?.send(.cameraKeyframe) } : nil; log("camera \(on)")
         default: break
@@ -218,9 +227,10 @@ final class HostController {
                 guard session === s else { return await new.stop() }
                 source = new
                 s.send(.started(width: r.width, height: r.height, scale: Double(r.width) / new.geometry.size.width, codec: r.codec))
-                let can: [Ability] = [.sound, .files] + (demo ? [.microphone, .camera, .gamepad] : (PhoneMicrophone.cable != nil ? [.microphone] : []) + (VirtualCamera.installed != nil ? [.camera] : []))
+                let can: [Ability] = [.sound, .files, .game] + (demo ? [.microphone, .camera, .gamepad] : (PhoneMicrophone.cable != nil ? [.microphone] : []) + (VirtualCamera.installed != nil ? [.camera] : []))
                 s.send(.abilities(names: can.map(\.rawValue)))
                 applySound()
+                new.showPointer(game)
                 new.requestKeyframe()
                 log("streaming \(r.width)x\(r.height) at \(r.frameRate), \(r.codec.rawValue)")
                 if let id = new.display {
@@ -342,6 +352,13 @@ enum Store {
     }()
 
     static var name: String { Host.current().localizedName ?? "Mac" }
+
+    static var sharing: SharingSettings { get { load("sharing") ?? .init() } set { save(newValue, "sharing") } }
+    static var connection: ConnectionSettings { get { load("connection") ?? .init() } set { save(newValue, "connection") } }
+    private static func load<T: Decodable>(_ name: String) -> T? {
+        (try? Data(contentsOf: folder.appending(path: name + ".json"))).flatMap { try? JSONDecoder().decode(T.self, from: $0) }
+    }
+    private static func save<T: Encodable>(_ v: T, _ name: String) { try? JSONEncoder().encode(v).write(to: folder.appending(path: name + ".json"), options: .atomic) }
 
     static var computers: [Computer] {
         get { (try? Data(contentsOf: folder.appending(path: "computers.json"))).flatMap { try? JSONDecoder().decode([Computer].self, from: $0) } ?? [] }

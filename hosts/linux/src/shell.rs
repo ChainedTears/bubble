@@ -19,6 +19,8 @@ impl Shell {
     }
     /// Returns how many monitors show the phone's display.
     pub fn begin(&self, display: &str) -> Result<i32> { self.0.call("Begin", &(display,)) }
+    /// Draws the pointer into the picture and keeps it on the phone's display.
+    pub fn pointer(&self, on: bool) -> bool { self.0.call::<_, _, ()>("Pointer", &(on,)).is_ok() }
     pub fn end(&self) { let _ = self.0.call::<_, _, ()>("End", &()); }
     pub fn finish(&self) { let _ = self.0.call::<_, _, ()>("Finish", &()); }
 }

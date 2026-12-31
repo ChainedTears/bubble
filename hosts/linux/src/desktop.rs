@@ -87,15 +87,16 @@ struct Inner {
     at: (f64, f64),
     buttons: BTreeSet<i32>,
     keys: BTreeSet<u32>,
+    game: bool,
 }
 
 impl Gnome {
     pub fn new(on_paired: OnPaired) -> Self { Self { on_paired, inner: Default::default(), extras: Default::default(), visits: Default::default() } }
 
-    /// Returns what couldn't be sent.
     /// Who is connected.
     pub fn client(&self) -> Option<String> { self.extras.lock().unwrap().session.upgrade().filter(|s| !s.is_closed()).map(|s| s.client.clone()) }
 
+    /// Returns what couldn't be sent.
     pub fn send_files(&self, paths: &[PathBuf]) -> Vec<String> {
         let files = self.extras.lock().unwrap().files.clone();
         let Some(files) = files else { return vec!["No iPhone is connected.".into()] };
@@ -200,8 +201,14 @@ impl Inner {
     }
 
     fn point(&self, s: &Session) {
-        if let Some(d) = &self.display { let _ = d.pointer_to(self.at.0, self.at.1); }
+        if let Some(d) = self.display.as_ref().filter(|_| !self.game) { let _ = d.pointer_to(self.at.0, self.at.1); }
         s.send_cursor(self.at.0, self.at.1, true);
+    }
+
+    fn play(&mut self, on: bool) {
+        if self.game == on || !self.shell.as_ref().is_some_and(|x| x.pointer(on)) { return }
+        self.game = on;
+        println!("game mode {}", if on { "on" } else { "off" });
     }
 
     fn key(&mut self, code: u32, down: bool) {
@@ -240,6 +247,7 @@ impl Desktop for Gnome {
         self.visits.fetch_add(1, SeqCst);
         let mut i = self.inner.lock().unwrap();
         i.release_all();
+        i.play(false);
         i.capture = None; // it was sending to the previous phone
         i.session = Arc::downgrade(s);
         *i.present.lock().unwrap() = Arc::downgrade(s);
@@ -264,6 +272,7 @@ impl Desktop for Gnome {
         if !i.is(s) { return }
         println!("{} left", s.client);
         i.release_all();
+        i.play(false);
         i.session = Weak::new();
         drop(i);
         let visit = self.visits.fetch_add(1, SeqCst) + 1;
@@ -294,11 +303,18 @@ impl Desktop for Gnome {
         if !i.is(s) { return }
         match m {
             Message::Start { request } => match i.start(s, request.clamped()) {
-                Ok(()) => s.send(&Message::Abilities { names: ["sound", "microphone", "camera", "gamepad", "files"].map(String::from).to_vec() }),
+                Ok(()) => {
+                    let mut names = ["sound", "microphone", "camera", "gamepad", "files"].map(String::from).to_vec();
+                    // An older extension stays loaded until the next login.
+                    let game = i.game;
+                    if i.shell.as_ref().is_some_and(|x| x.pointer(game)) { names.push("game".into()) }
+                    s.send(&Message::Abilities { names });
+                }
                 Err(message) => { eprintln!("{message}"); s.send(&Message::Problem { message }) }
             },
             Message::Clipboard { text } => if let Some(c) = &i.clipboard { c.set_text(text) },
             Message::ClipboardImage { png } => if let Some(c) = &i.clipboard { c.set_png(png) },
+            Message::Game { on } => { i.play(on); i.point(s) }
             Message::RequestKeyframe {} => if let Some(c) = &i.capture { c.request_keyframe() },
             Message::Button { button, down, .. } => {
                 let code = match button { Button::Left => 0x110, Button::Right => 0x111, Button::Middle => 0x112 };
@@ -319,6 +335,7 @@ impl Desktop for Gnome {
         if step.dx != 0.0 || step.dy != 0.0 {
             i.at.0 = (i.at.0 + step.dx).clamp(0.0, (i.size.0 - 1.0).max(0.0));
             i.at.1 = (i.at.1 + step.dy).clamp(0.0, (i.size.1 - 1.0).max(0.0));
+            if i.game { if let Some(d) = &i.display { let _ = d.pointer_by(step.dx, step.dy); } }
         }
         i.point(s);
         if step.scroll_x != 0.0 || step.scroll_y != 0.0 {

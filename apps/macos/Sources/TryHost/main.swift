@@ -54,12 +54,43 @@ handlers.message = { m in
 }
 handlers.closed = { w.with { $0.closed = true }; print("  connection closed") }
 
+/// Game mode, for game-test.sh: the pointer into a corner, against the edge, and then a turn for a game to add up.
+func game() async {
+    func pause(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
+    func save(_ name: String) {
+        guard let image = w.with({ $0.newest }) else { return }
+        try? CIContext().writePNGRepresentation(of: CIImage(cvPixelBuffer: image), to: folder.appending(path: name), format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!)
+    }
+    session.send(.game(on: true)); await pause(1)
+    session.move(dx: -300, dy: -100); await pause(0.2)
+    session.move(dx: 50, dy: 20); await pause(0.7); save("pointer.png")
+    for _ in 0..<100 { session.move(dx: 20, dy: 0); await pause(0.005) }
+    await pause(0.7); save("edge.png"); print("game: at the edge")
+    await pause(6)
+    for _ in 0..<300 { session.move(dx: 7, dy: -3); await pause(0.004) }
+    await pause(2)
+    session.send(.game(on: false)); await pause(1)
+}
+
+/// For lock-test.sh: a picture every two seconds, and whether video still comes.
+func watch() async {
+    for i in 0..<(Int(ProcessInfo.processInfo.environment["WATCH"] ?? "") ?? 7) {
+        for n in 0..<100 where !w.with({ $0.closed }) { session.move(dx: n < 50 ? 2 : -2, dy: 0); try? await Task.sleep(for: .milliseconds(20)) }
+        w.with { w in
+            print("watch \(i): \(w.closed ? "CLOSED" : "open"), \(w.arrived) frames, \(w.cursors) pointer updates"); w.arrived = 0; w.cursors = 0
+            if let image = w.newest { try? CIContext().writePNGRepresentation(of: CIImage(cvPixelBuffer: image), to: folder.appending(path: String(format: "watch-%02d.png", i)), format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!) }
+        }
+    }
+}
+
 for (i, size) in args.dropFirst(5).enumerated() {
     let r = request(size)
     if i == 0 { session.start(r, handlers: handlers) } else { session.send(.start(request: r)) }
     try? await Task.sleep(for: .seconds(2.5))
     w.with { $0.arrived = 0; $0.shown = 0; $0.bytes = 0; $0.keys = 0; $0.cursors = 0; $0.times = [] }
     // Circles, so that the pointer always moves without going anywhere.
+    if ProcessInfo.processInfo.environment["WATCH"] != nil { await watch(); break }
+    if ProcessInfo.processInfo.environment["GAME"] != nil { await game(); break }
     let start = Date()
     var n = 0.0
     while Date().timeIntervalSince(start) < seconds, !w.with({ $0.closed }) {

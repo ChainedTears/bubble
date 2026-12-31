@@ -71,6 +71,8 @@ pub enum Message {
     Sound { on: bool },
     Microphone { on: bool },
     Camera { on: bool },
+    /// For games: movement is passed on as it is, and the pointer is in the picture.
+    Game { on: bool },
     ClipboardImage {
         #[serde(serialize_with = "to_base64", deserialize_with = "from_base64")]
         png: Vec<u8>,
@@ -215,7 +217,7 @@ mod tests {
             Message::Clipboard { text: "a/b".into() },
             Message::Bye {},
             Message::Abilities { names: vec!["sound".into()] }, Message::CameraKeyframe {}, Message::Sound { on: true },
-            Message::Microphone { on: false }, Message::Camera { on: true }, Message::ClipboardImage { png: vec![9] },
+            Message::Microphone { on: false }, Message::Camera { on: true }, Message::Game { on: true }, Message::ClipboardImage { png: vec![9] },
             Message::FileStart { id: 7, name: "a b.txt".into(), size: 5_000_000_000 }, Message::FilePart { id: 7, data: vec![1, 2] },
             Message::FileEnd { id: 7 }, Message::FileAck { id: 7, received: 2 }, Message::FileDone { id: 7 }, Message::FileStop { id: 7 },
         ];

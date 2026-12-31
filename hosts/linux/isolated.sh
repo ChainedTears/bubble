@@ -27,7 +27,7 @@ if [ -z "${BUBBLE_INNER:-}" ]; then
     done
     systemd-run --user --scope --quiet --collect --unit="bubble-iso-$name-$$" -p MemoryMax=8G -- \
         env -i PATH="$PATH" LANG=C.UTF-8 USER="$USER" HOME="$root/home" XDG_RUNTIME_DIR="$root/run" \
-        GSETTINGS_BACKEND=keyfile XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=GNOME BUBBLE_INNER="$root" CORE="${CORE:-}" MONITOR="${MONITOR:-1920x1080}" \
+        GSETTINGS_BACKEND=keyfile XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=GNOME BUBBLE_INNER="$root" CORE="${CORE:-}" MODE="${MODE:-}" MONITOR="${MONITOR:-1920x1080}" \
         timeout -k 5 "${LIMIT:-100}" dbus-run-session -- "$0" "$name" -- "$@" 2> "$root/noise.log"
     code=$?
     [ -n "${KEEP_LOG:-}" ] && cp "$root/shell.log" "$KEEP_LOG"
@@ -43,7 +43,7 @@ wireplumber -p policy > "$BUBBLE_INNER/wp.log" 2>&1 & pids+=($!) # policy only: 
 cd "$BUBBLE_INNER"; ulimit -c "${CORE:-0}" # CORE=unlimited KEEP_CORE=file keeps a crash
 # The installed binary has a capability, which stops crash files; a copy doesn't.
 bin=gnome-shell; [ -n "${CORE:-}" ] && cp "$(command -v gnome-shell)" "$BUBBLE_INNER/gnome-shell" && bin=$BUBBLE_INNER/gnome-shell
-"$bin" --headless --virtual-monitor ${MONITOR:-1920x1080} --wayland-display bubble-test > "$BUBBLE_INNER/shell.log" 2>&1 & shell=$!; pids+=($shell)
+"$bin" ${MODE:+--mode=$MODE} --headless --virtual-monitor ${MONITOR:-1920x1080} --wayland-display bubble-test > "$BUBBLE_INNER/shell.log" 2>&1 & shell=$!; pids+=($shell)
 for _ in $(seq 60); do
     gdbus introspect --session --dest org.gnome.Mutter.ScreenCast --object-path /org/gnome/Mutter/ScreenCast >/dev/null 2>&1 && break
     sleep 0.25

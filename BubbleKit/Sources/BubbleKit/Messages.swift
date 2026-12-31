@@ -65,6 +65,8 @@ public enum ControlMessage: Codable, Equatable, Sendable {
     case sound(on: Bool)
     case microphone(on: Bool)
     case camera(on: Bool)
+    /// For games: movement is passed on as it is, and the pointer is in the picture.
+    case game(on: Bool)
 
     // Either way
     case clipboardImage(png: Data)
@@ -82,7 +84,7 @@ public enum ControlMessage: Codable, Equatable, Sendable {
     case bye
 }
 
-public enum Ability: String, CaseIterable, Sendable { case sound, microphone, camera, gamepad, files }
+public enum Ability: String, CaseIterable, Sendable { case sound, microphone, camera, gamepad, files, game }
 
 /// A whole gamepad, so a lost datagram is made good by the next one.
 public struct GamepadState: Equatable, Sendable {

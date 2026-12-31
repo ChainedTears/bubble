@@ -9,6 +9,7 @@ $SSH "podman run --rm -i -v ~/bubble-build/src:/src -w /src/hosts/linux bubble-a
 V=$1; D=/tmp/deb; R=target/release
 install -Dm755 -s $R/bubble-host $D/usr/bin/bubble-host
 install -Dm755 -s $R/bubble $D/usr/bin/bubble
+install -Dm755 login-screen.sh $D/usr/bin/bubble-login-screen
 mkdir -p $D/usr/lib/systemd/user
 sed 's|%h/.local/bin/|/usr/bin/|' bubble-host.service > $D/usr/lib/systemd/user/bubble-host.service
 for f in extension.js metadata.json; do install -Dm644 extension/bubble@personal/$f $D/usr/share/gnome-shell/extensions/bubble@personal/$f; done

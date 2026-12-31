@@ -10,6 +10,8 @@ struct Computer: Codable, Identifiable, Equatable {
     var system: ComputerSystem
     var addresses: [String]
     var port: UInt16
+    /// Nil uses the app's.
+    var settings: ConnectionSettings?
     var id: Data { key }
 }
 
@@ -17,13 +19,19 @@ struct Computer: Codable, Identifiable, Equatable {
 @MainActor @Observable
 final class Computers {
     enum Adding: Equatable { case no, busy, failed(String) }
-    var all: [Computer] { didSet { if !demo { Store.computers = all } } }
+    var all: [Computer] { didSet { if !demo { Store.computers = all }; for w in windows.values { w.settingsChanged() } } }
+    var settings: ConnectionSettings { didSet { if !demo { Store.connection = settings }; for w in windows.values { w.settingsChanged() } } }
     private(set) var up: [Data: Bool] = [:]
     private(set) var adding = Adding.no
     @ObservationIgnored private var windows: [Data: RemoteWindow] = [:]
     let demo: Bool
 
-    init(demo: Bool = false) { self.demo = demo; all = demo ? [] : Store.computers }
+    init(demo: Bool = false) { self.demo = demo; all = demo ? [] : Store.computers; settings = demo ? .init() : Store.connection }
+
+    func settings(for key: Data) -> ConnectionSettings { all.first { $0.key == key }?.settings ?? settings }
+    func set(_ s: ConnectionSettings, for key: Data) {
+        if let n = all.firstIndex(where: { $0.key == key }), all[n].settings != nil { all[n].settings = s } else { settings = s }
+    }
 
     /// Takes the letters under the code, or its link.
     func add(_ text: String) {
@@ -58,7 +66,7 @@ final class Computers {
 
     @discardableResult func open(_ c: Computer) -> RemoteWindow {
         if let w = windows[c.key] { w.show(); return w }
-        let w = RemoteWindow(c) { [weak self] in self?.windows[c.key] = nil }
+        let w = RemoteWindow(c, self) { [weak self] in self?.windows[c.key] = nil }
         windows[c.key] = w
         w.show()
         return w
@@ -76,6 +84,7 @@ struct ComputersView: View {
     @State private var code = ""
     @State private var showField = false
     @State private var renaming: Computer?
+    @State private var adjusting: Computer?
     @State private var newName = ""
     @FocusState private var typing: Bool
 
@@ -86,6 +95,7 @@ struct ComputersView: View {
                     .buttonStyle(.plain)
                     .contextMenu {
                         Button("Rename") { newName = c.name; renaming = c }
+                        Button("Settings") { adjusting = c }
                         Button("Remove", role: .destructive) { computers.remove(c) }
                     }
                     .transition(.scale(scale: 0.4).combined(with: .opacity))
@@ -119,6 +129,7 @@ struct ComputersView: View {
             }
         }
         .task { while !Task.isCancelled { await computers.refresh(); try? await Task.sleep(for: .seconds(5)) } }
+        .sheet(item: $adjusting) { ComputerSettings(key: $0.key, computers: computers) }
         .alert("Rename", isPresented: Binding { renaming != nil } set: { if !$0 { renaming = nil } }) {
             TextField("Name", text: $newName)
             Button("Cancel", role: .cancel) {}

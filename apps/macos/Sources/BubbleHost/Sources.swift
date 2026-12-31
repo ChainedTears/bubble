@@ -14,6 +14,8 @@ protocol PictureSource: AnyObject, Sendable {
     /// Gets the computer's sound, interleaved stereo at 48 kHz.
     var onSound: (@Sendable (UnsafeBufferPointer<Float>) -> Void)? { get set }
     func requestKeyframe()
+    /// Whether the pointer is part of the picture.
+    func showPointer(_ on: Bool)
     func stop() async
 }
 
@@ -108,6 +110,7 @@ final class ScreenSource: NSObject, PictureSource, SCStreamOutput, SCStreamDeleg
     var onSound: (@Sendable (UnsafeBufferPointer<Float>) -> Void)? { get { sound.value } set { sound.value = newValue } }
     private let soundQueue = DispatchQueue(label: "bubble.sound", qos: .userInteractive)
     private let stream: SCStream
+    private let configuration = SCStreamConfiguration()
     private let queue = DispatchQueue(label: "bubble.capture", qos: .userInteractive)
     private let failed: @Sendable (String) -> Void
     private var last: CVPixelBuffer?
@@ -133,7 +136,7 @@ final class ScreenSource: NSObject, PictureSource, SCStreamOutput, SCStreamDeleg
         geometry = (size, scale)
         display = d.displayID
         self.failed = failed
-        let c = SCStreamConfiguration()
+        let c = configuration
         c.width = r.width
         c.height = r.height
         c.minimumFrameInterval = CMTime(value: 1, timescale: CMTimeScale(r.frameRate))
@@ -149,6 +152,12 @@ final class ScreenSource: NSObject, PictureSource, SCStreamOutput, SCStreamDeleg
         super.init()
         try stream.addStreamOutput(self, type: .screen, sampleHandlerQueue: queue)
         try stream.addStreamOutput(self, type: .audio, sampleHandlerQueue: soundQueue)
+    }
+
+    func showPointer(_ on: Bool) {
+        guard configuration.showsCursor != on else { return }
+        configuration.showsCursor = on
+        stream.updateConfiguration(configuration) { _ in }
     }
 
     func stream(_ s: SCStream, didOutputSampleBuffer b: CMSampleBuffer, of type: SCStreamOutputType) {
@@ -192,6 +201,7 @@ final class DemoSource: PictureSource, @unchecked Sendable {
     private let sound = SoundTap()
     var onSound: (@Sendable (UnsafeBufferPointer<Float>) -> Void)? { get { sound.value } set { sound.value = newValue } }
     private var soundAt = 0
+    func showPointer(_ on: Bool) {}
     private let queue = DispatchQueue(label: "bubble.demo", qos: .userInteractive)
     private let timer: DispatchSourceTimer
     private var pool: CVPixelBufferPool?

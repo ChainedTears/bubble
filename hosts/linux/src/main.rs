@@ -71,10 +71,15 @@ fn run() {
     // Put the screens back before going.
     let (d, mut signals) = (desktop.clone(), signal_hook::iterator::Signals::new([15, 2]).expect("can watch for signals"));
     thread::spawn(move || if signals.forever().next().is_some() { d.stop(); let _ = fs::remove_file(socket()); std::process::exit(0) });
-    let server = Server::start(name.clone(), key, phones(), port(), desktop.clone()).unwrap_or_else(|e| {
-        eprintln!("can't listen on port {}: {e}", port());
-        std::process::exit(1)
-    });
+    // Around logging in and out, the login screen's Bubble and the user's own overlap for a moment.
+    let mut tries = 0;
+    let server = loop {
+        match Server::start(name.clone(), key, phones(), port(), desktop.clone()) {
+            Ok(s) => break s,
+            Err(e) if e.kind() == std::io::ErrorKind::AddrInUse && tries < 120 => { tries += 1; thread::sleep(Duration::from_millis(500)) }
+            Err(e) => { eprintln!("can't listen on port {}: {e}", port()); std::process::exit(1) }
+        }
+    };
     server.accept_app(app_file());
     let path = socket();
     if UnixStream::connect(&path).is_err() { let _ = fs::remove_file(&path); } // left by a crash
