@@ -136,3 +136,8 @@ docs           how it works, and test vectors both languages must match
 ```
 
 [How it works](docs/DESIGN.md) covers the transport, pairing and encryption.
+
+## License
+
+[MIT](LICENSE). The fonts, Source Serif 4 and Instrument Sans, are under the
+[SIL Open Font License](hosts/linux/fonts).
