@@ -1,45 +1,138 @@
-# Bubble
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/hero-dark.png">
+    <img src="docs/pictures/hero-light.png" width="860" alt="Bubble: a Linux desktop on an unfolded iPhone, and the list of computers on a folded one">
+  </picture>
+</p>
 
-Use your computers from your iPhone, or one computer from another. Screen,
-sound, keyboard, pointer, clipboard and files, encrypted end to end, over your
-own network or Tailscale. No accounts and no servers.
+<p align="center">
+  Screen, sound, keyboard, pointer, clipboard and files, encrypted end to end,<br>
+  over your own network or Tailscale. <b>No accounts. No servers.</b>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ChainedTears/bubble/releases/latest/download/Bubble.dmg"><b>Mac</b></a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://github.com/ChainedTears/bubble/releases/latest/download/Bubble.ipa"><b>iPhone</b></a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://github.com/ChainedTears/bubble/releases/download/v0.2.0/bubble_0.2.0_amd64.deb"><b>Linux</b></a>
+</p>
+
+<br>
+
+<table>
+<tr>
+<td width="330"><img src="docs/pictures/open.gif" width="300" alt="Tapping a computer: the line under it lifts off, scribbles while it waits, and draws the edge of the screen"></td>
+<td>
+
+### One line, all the way in
+
+Tap a computer and the line it sits on comes loose, scribbles while it waits,
+and draws the edge of your screen. Close it, and the screen folds back into
+the line.
+
+### Made to fit
+
+The computer's desktop takes the exact size of your screen, and changes with it
+when you unfold the phone, turn it, or resize the window.
+
+### A trackpad, not a touchscreen
+
+The pointer is drawn on the phone, so it moves without waiting for the network.
+Tap, drag, scroll with two fingers, and hold <kbd>⌘</kbd> or <kbd>Super</kbd>
+with one finger while another moves a window.
+
+</td>
+</tr>
+</table>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/phones-dark.png">
+    <img src="docs/pictures/phones-light.png" width="860" alt="Picking a computer, the menu with every tool, and the keyboard with extra keys">
+  </picture>
+</p>
+
+## Pair once
+
+1. On the computer you want to reach, open Bubble, choose **Share**, then **Show the code**.
+2. On an iPhone, **scan it**. On another computer, choose **Connect** and **type the letters** under it.
+
+That's all, for good. The code carries the computer's local and Tailscale
+addresses, works once, and expires after five minutes. Press and hold a computer
+to rename it or change its settings; **Forget** on the computer locks a device out.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/desktops-dark.png">
+    <img src="docs/pictures/desktops-light.png" width="860" alt="The code on a Mac, and a Linux desktop in a window on another computer">
+  </picture>
+</p>
 
 ## Install
 
-Download the files from this page's Releases.
+<details open>
+<summary><b>Mac</b> &nbsp;macOS 26</summary>
+<br>
 
-| | File | Needs |
-|---|---|---|
-| Mac | `Bubble.dmg` | macOS 26 |
-| iPhone | `Bubble.ipa` | iOS 26 and a way to sideload, such as AltStore |
-| Linux | `bubble_*_amd64.deb` | Debian 13 or similar. Sharing needs GNOME 48 on Wayland and a graphics card with VA-API; connecting to others doesn't |
+Open [`Bubble.dmg`](https://github.com/ChainedTears/bubble/releases/latest/download/Bubble.dmg) and drag Bubble to Applications.
 
-**Mac:** drag Bubble to Applications and open it. Bubble isn't registered with
-Apple, so macOS refuses the first time: open System Settings, Privacy &
-Security, and choose Open Anyway. Then allow Screen Recording and Accessibility.
+Bubble isn't registered with Apple, so macOS refuses it the first time: open
+System Settings, Privacy & Security, and choose **Open Anyway**. Then allow Screen
+Recording and Accessibility.
+</details>
 
-**Linux:** `sudo apt install ./bubble_*_amd64.deb`, open Bubble, choose Turn on
-sharing, then log out and in once.
+<details>
+<summary><b>iPhone</b> &nbsp;iOS 26</summary>
+<br>
 
-**iPhone:** open the IPA with AltStore. With a free Apple ID it has to be
-refreshed every seven days, which AltStore does by itself.
+Open [`Bubble.ipa`](https://github.com/ChainedTears/bubble/releases/latest/download/Bubble.ipa) with AltStore or
+another way to sideload. With a free Apple ID it has to be refreshed every seven
+days, which AltStore can do in the background.
+</details>
 
-## Pair, once
+<details>
+<summary><b>Linux</b> &nbsp;Debian 13 or similar</summary>
+<br>
 
-On the computer you want to reach, open Bubble, choose Share, then Show the code.
+Download the package from [Releases](https://github.com/ChainedTears/bubble/releases/latest), then:
 
-- From an iPhone: Add a computer, and scan it.
-- From another computer: Connect, and type the letters under it.
+```sh
+sudo apt install ./bubble_*_amd64.deb
+```
 
-The code holds the computer's local and Tailscale addresses. It works once and
-for five minutes; after that the device can always connect. Forget removes it.
-On the phone, press and hold a computer to rename it or change its settings.
+Open Bubble, choose **Turn on sharing**, and log out and in once. Sharing needs
+GNOME 48 on Wayland and a graphics card with VA-API. Connecting to other
+computers doesn't.
+</details>
 
 ## What works where
 
-| | Mac | Linux |
-|---|---|---|
-| Screen, sound, keys, pointer, clipboard, files | yes | yes |
-| iPhone as microphone | with [BlackHole](https://existential.audio/blackhole/) | yes |
-| iPhone as camera | with [OBS](https://obsproject.com)'s virtual camera | apps that use PipeWire cameras |
-| Gamepad | no: macOS needs a permission only Apple grants | yes |
+| Sharing from | Mac | Linux |
+|:--|:-:|:-:|
+| Screen, sound, keys, pointer | ✓ | ✓ |
+| Clipboard and files | ✓ | ✓ |
+| iPhone as microphone | with [BlackHole](https://existential.audio/blackhole/) | ✓ |
+| iPhone as camera | with [OBS](https://obsproject.com)'s virtual camera | in apps that use PipeWire |
+| Gamepad | – | ✓ |
+
+macOS lets apps create a gamepad only with a permission that Apple grants. The
+iPhone as microphone or camera on a Mac hasn't been tested much yet.
+
+## Build it yourself
+
+| | Command | Needs |
+|:--|:--|:--|
+| Mac | `apps/macos/make-dmg.sh` | Xcode |
+| iPhone | `apps/ios/make-ipa.sh` | Xcode |
+| Linux | `BUBBLE_LINUX=<ssh name> hosts/linux/package.sh` | a Linux computer with podman, reached over ssh |
+
+```
+BubbleKit      protocol, encryption and video, shared by the Apple apps
+apps/ios       the iPhone app
+apps/macos     the Mac app, both ends
+hosts/linux    the Linux service and app, in Rust and GTK 4
+docs           how it works, and test vectors both languages must match
+```
+
+[How it works](docs/DESIGN.md) covers the transport, pairing and encryption.

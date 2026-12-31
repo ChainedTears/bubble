@@ -1,0 +1,6 @@
+# What dev.sh compiles in. "service" is enough for bubble-host and the tests.
+FROM docker.io/library/debian:trixie AS service
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates build-essential clang libclang-dev pkg-config rustup libpipewire-0.3-dev libspa-0.2-dev libavcodec-dev libavutil-dev libavfilter-dev libva-dev libdrm-dev libopus-dev libdbus-1-dev && rm -rf /var/lib/apt/lists/*
+RUN rustup default stable
+FROM service
+RUN apt-get update && apt-get install -y --no-install-recommends libgtk-4-dev libswscale-dev libva-drm2 && rm -rf /var/lib/apt/lists/*

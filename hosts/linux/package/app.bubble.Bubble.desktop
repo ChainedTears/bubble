@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Bubble
+Comment=Use this computer from your iPhone, or another computer from here
+Exec=bubble
+Icon=app.bubble.Bubble
+Categories=Network;RemoteAccess;
+StartupNotify=true

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+	<key>CFBundleIdentifier</key><string>personal.bubble.host</string>
+	<key>CFBundleName</key><string>Bubble</string>
+	<key>CFBundleExecutable</key><string>Bubble</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>0.2</string>
+	<key>CFBundleVersion</key><string>2</string>
+	<key>LSMinimumSystemVersion</key><string>26.0</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>ATSApplicationFontsPath</key><string>.</string>
+	<key>NSBonjourServices</key><array><string>_bubble._tcp</string></array>
+	<key>NSCameraUsageDescription</key><string>So your iPhone can be this Mac's camera, through the OBS virtual camera.</string>
+	<key>NSMicrophoneUsageDescription</key><string>So the computer you are connected to can hear you, when you turn the microphone on.</string>
+	<key>NSLocalNetworkUsageDescription</key><string>So your devices can find this Mac, and this Mac can find your other computers.</string>
+</dict></plist>
